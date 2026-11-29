@@ -4,11 +4,27 @@ _cruft-2026-10-22/
 report_screenshots/
 
 # Ground-station server (Python)
-ground-station/server/data/
+src/ground_station/server/data/
 __pycache__/
 *.pyc
 *.pyo
 .venv/
+
+# Caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+coverage/
+*.coverage
+.cache/
+
+# Secrets and local credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials/
 
 # RepoMix output
 **/*repomix*

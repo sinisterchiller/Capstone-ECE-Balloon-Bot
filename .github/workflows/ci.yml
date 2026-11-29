@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  firmware-host-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run firmware host tests
+        run: |
+          sh tests/firmware/payload/run_bme68x_host_test.sh
+          sh tests/firmware/payload/run_mpu6500_host_test.sh
+          sh tests/firmware/payload/run_mpu9250_host_test.sh
+          sh tests/firmware/payload/run_stm32_uart_host_test.sh
+
+  server-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Install pinned dependencies
+        run: python3 -m pip install -r src/ground_station/server/requirements.txt
+      - name: Run server tests
+        run: |
+          python3 -m unittest tests.ground_station.server.test_protocol -v
+          python3 -m unittest tests.ground_station.server.test_recorder -v
+          python3 -m unittest tests.ground_station.server.test_websocket -v
+          python3 -m unittest tests.ground_station.server.test_serial -v
+          python3 -m unittest tests.integration.test_e2e -v
+
+  dashboard-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Run dashboard tests
+        run: |
+          node tests/ground_station/dashboard/parse_session.test.mjs
+          node tests/ground_station/dashboard/logs.test.mjs
