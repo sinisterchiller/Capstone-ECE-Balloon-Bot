@@ -1,5 +1,11 @@
 # ECE BALLOON BOT
 
+> **Superseded (Dec 2026):** this report documents the **pre-CDR** design
+> (STM32 payload / ESP32 ground). The final post-CDR design — **ESP32-WROOM-32
+> payload + ESP32-S3 ground receiver**, backup SHT45/MS5611 sensing, LTC3440/DW01/
+> STC3100 power chain, and the updated schedule — is in the Assignment 6 revised
+> design report. Kept as the historical design record.
+
 Group 13  
 Reuben George (1800163)  
 Anurag Koushik (1806274)  

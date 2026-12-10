@@ -5,6 +5,26 @@ This project uses a simple chronological log — there is no release scheme yet.
 
 ## Unreleased
 
+December documentation updates (uncommitted):
+
+- Docs updated to the Assignment 6 revised design report (authoritative):
+  README/AGENTS now carry post-CDR backup sensing (second SHT45 + MS5611 on a
+  second I²C bus, external to the insulated enclosure), the power chain
+  (fuse → DW01 → LTC3440 → STC3100), PCB status (both designed in Altium,
+  power PCB passes DRC), and the ECE 491 schedule (test flight Feb 27, final
+  flight Apr 1, 2027; CAD $500 budget).
+- `docs/requirements/README.md` status note corrected: BMP390 and the heated
+  −15…−20 °C setpoint are research-stage proposals, not the final design.
+- `docs/reports/component-selection-research.md` and
+  `docs/reports/web-viability-research.md` added (new, untracked).
+- `src/firmware/payload/esp32/README.md` notes that bench drivers (BME68x,
+  MPU-6500) stand in for the final-design sensors awaiting delivery.
+- `docs/reports/project-report.md` marked superseded (pre-CDR record).
+- `docs/reports/component-selection-research.md` given a status note.
+- Earlier same-week edits: STM32-payload references corrected to
+  ESP32-WROOM-32 payload / ESP32-S3 ground receiver (README, AGENTS.md,
+  docs/requirements, docs/implementation, dashboard plan).
+
 Repo-structure refactor (branch `refactor/repo-structure`):
 
 - Firmware moved into `src/firmware/payload/esp32/` (ESP-IDF project);

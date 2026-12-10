@@ -1,7 +1,8 @@
 # ECE Balloon Bot — Component Selection Audit
 
-**Revision:** 2.0  
-**Date:** 21 October 2026  
+**Revision:** 2.1 (December 2026 status note)  
+**Date:** 21 October 2026, updated December 2026  
+**Status note (Dec 2026):** partially superseded by the later component research (`docs/reports/component-selection-research.md`) and finally by the **Assignment 6 revised design report**, which is the authoritative design record: the flight design uses **MS5611** for pressure (no BMP390 in the final design — post-CDR backup sensing adds a second **SHT45 + MS5611** on a second I²C bus, placed outside the **insulated** enclosure with the PT103J2), and the final report specifies an insulated enclosure with external sensors rather than a confirmed heated −15…−20 °C setpoint. The heated-setpoint and BMP390 notes below are research-stage proposals, not the final design.
 **Scope:** Component choices only: exact revised parts, comparisons with the earlier selections, manufacturer operating specifications, and selection-specific limitations. Project requirements, system architecture, firmware, thermal design, flight procedures, and test plans are documented in the project report (`docs/reports/project-report.md`).
 
 ## 1. Selection summary
@@ -41,7 +42,7 @@
 
 **Why revised is preferable:** Lower receive-mode current is valuable for two-way LoRa communication, including receive windows for acknowledgements; +2 dB maximum available transmit output may improve link budget where legal. The matched RF module with U.FL makes attachment of a compatible coax antenna easier.
 
-**Trade-offs / constraints:** This is a **castellated surface-mount radio module**, not a header-ready breakout. Use a small carrier/adapter for robust breadboard connections; soldering directly onto unsupported pads is less mechanically reliable. The STM32 needs the radio's SPI signals, `BUSY`, `DIO1`, reset, and `TX_SWITCH` / `RX_SWITCH` control. The manufacturer documents **LDO** regulator configuration for the module. Its documented certified configuration is centered near **918 MHz**, with antenna-specific approval conditions; the selected Abracon antenna is **not automatically covered** by that modular approval. Manufacturer sensitivity settings and peak power do not guarantee a 100 km link.
+**Trade-offs / constraints:** This is a **castellated surface-mount radio module**, not a header-ready breakout. Use a small carrier/adapter for robust breadboard connections; soldering directly onto unsupported pads is less mechanically reliable. The ESP32 payload needs the radio's SPI signals, `BUSY`, `DIO1`, reset, and `TX_SWITCH` / `RX_SWITCH` control. The manufacturer documents **LDO** regulator configuration for the module. Its documented certified configuration is centered near **918 MHz**, with antenna-specific approval conditions; the selected Abracon antenna is **not automatically covered** by that modular approval. Manufacturer sensitivity settings and peak power do not guarantee a 100 km link.
 
 **Selection verdict:** **Keep**, subject to carrier integration and confirmation of the authorized frequency/antenna combination.
 

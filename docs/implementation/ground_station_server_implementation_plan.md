@@ -7,8 +7,8 @@
 WebSocket delivery, serial ingestion, ground recording + export) is
 implemented and the full automated suite passes (108 Python tests). **S5 —
 physical integration** is the only remaining stage and is blocked on real
-ESP32-S3/STM32 hardware (no hardware validation is claimed).
-**Scope:** Python ground-station server only; ESP32 and STM32 firmware are separate workstreams.
+ESP32 hardware (no hardware validation is claimed).
+**Scope:** Python ground-station server only; payload and receiver firmware are separate workstreams.
 
 ---
 
@@ -19,7 +19,7 @@ Build a small Python service that ingests telemetry from the ESP32-S3 ground rec
 Intended physical pipeline:
 
 ```text
-STM32 payload  --915 MHz LoRa-->  ESP32-S3 ground receiver
+ESP32-WROOM-32 payload  --915 MHz LoRa-->  ESP32-S3 ground receiver
                                           |
                                      USB serial
                                           |
@@ -30,7 +30,7 @@ STM32 payload  --915 MHz LoRa-->  ESP32-S3 ground receiver
                                         Existing dashboard
 ```
 
-**The STM32 remains responsible for sensing, onboard processing, event detection, Normal/Event/Low-power modes, and microSD storage.** The server does **not** decide or command flight modes.
+**The ESP32-WROOM-32 payload remains responsible for sensing, onboard processing, event detection, Normal/Event/Low-power modes, and microSD storage.** The server does **not** decide or command flight modes.
 
 ### In scope
 
@@ -43,7 +43,7 @@ STM32 payload  --915 MHz LoRa-->  ESP32-S3 ground receiver
 
 ### Out of scope
 
-- STM32/ESP32 firmware implementation, LoRa PHY/radio selection, and antenna hardware design.
+- ESP32 payload/receiver firmware implementation, LoRa PHY/radio selection, and antenna hardware design.
 - Browser control of payload operating modes, remote firmware flashing, or command uplinks.
 - A new dashboard, framework migration, REST API, MQTT broker, cloud infrastructure, SQL database, authentication system, or mobile application.
 - Hardware-performance claims before real measurements exist.
@@ -168,7 +168,7 @@ These are **different facts**:
 4. Python received the ground receiver's serial report.
 5. Browser received a WebSocket message.
 
-Only calculate an ACK-success metric from evidence matching that metric's definition. In particular, **ACK transmitted by the ESP32 does not by itself prove ACK received by the STM32**. If the hardware protocol cannot confirm a requested metric, report it as unavailable rather than inventing a success rate.
+Only calculate an ACK-success metric from evidence matching that metric's definition. In particular, **ACK transmitted by the ESP32 does not by itself prove ACK received by the payload**. If the hardware protocol cannot confirm a requested metric, report it as unavailable rather than inventing a success rate.
 
 ### D. Session data ownership
 
@@ -276,12 +276,12 @@ Only calculate an ACK-success metric from evidence matching that metric's defini
 - [ ] Verify real packet sequence, payload measurement values, receiver RSSI/SNR, and radio ACK-related reports.
 - [ ] Confirm multi-client dashboard display and simultaneous recording.
 - [ ] Exercise lost-radio-packet case, disconnected USB case, browser disconnect, and service restart.
-- [ ] Record observed packet gaps/duplicates without inventing data or conflating ESP32 ACK TX with confirmed STM32 ACK RX.
+- [ ] Record observed packet gaps/duplicates without inventing data or conflating ESP32 ACK TX with confirmed payload ACK RX.
 - [ ] Keep changes to the server or interface mapping limited to demonstrated interoperability defects.
 
 **Pass criteria / evidence**
 
-- [ ] Real, numbered flight telemetry travels: **STM32 → LoRa → ESP32 → USB serial → Python → WebSocket → dashboard**.
+- [ ] Real, numbered flight telemetry travels: **ESP32-WROOM-32 payload → LoRa → ESP32-S3 receiver → USB serial → Python → WebSocket → dashboard**.
 - [ ] Values and sequence numbers match across source logs, server records, and dashboard.
 - [ ] Real RF metrics/ACK states reflect defined hardware evidence; unsupported metrics show unknown/unavailable.
 - [ ] Records persist through a browser disconnect and service restart.
@@ -307,7 +307,7 @@ Only calculate an ACK-success metric from evidence matching that metric's defini
 | No viewers | Telemetry arrives while all browsers closed | Persist ground records | S4 |
 | Unclean record end | Simulated truncated last JSONL line | Previously complete lines recoverable | S4 |
 | History import | Exported mission JSON | Existing session importer/filter/CSV works | S4 |
-| Physical integration | Real STM32 packets over LoRa | End-to-end telemetry matches hardware logs | S5 |
+| Physical integration | Real payload packets over LoRa | End-to-end telemetry matches hardware logs | S5 |
 
 Automated checks are necessary but not a substitute for **real-device evidence** in S5.
 
@@ -347,6 +347,6 @@ Additional rules:
 | S5 — Physical integration | Not started | Pending | — |
 
 **Next authorized action:** S5 — physical integration (requires real
-ESP32-S3/STM32 hardware). S1–S4 implementation and automated verification are
+ESP32 hardware). S1–S4 implementation and automated verification are
 complete (108 Python tests; S3/S4 remain pending formal review sign-off). No
 hardware validation is claimed.

@@ -149,6 +149,6 @@ Data should update automatically as packets arrive from the ESP32-S3, without re
 
 When the radio connection is lost, keep the most recent measurement visible, but grey it out and show the time since the last received packet. Avoid displaying stale measurements as though they are live.
 
-The STM32 remains responsible for autonomous mode changes and event detection. The dashboard is primarily for monitoring, analysis and logging—not manually controlling the balloon.
+The ESP32-WROOM-32 payload remains responsible for autonomous mode changes and event detection. The dashboard is primarily for monitoring, analysis and logging—not manually controlling the balloon.
 
 Overall: Build the Overview page as the mission's central screen, with GPS and atmospheric trends taking the most space, while the other pages provide deeper analysis without cluttering the main display.

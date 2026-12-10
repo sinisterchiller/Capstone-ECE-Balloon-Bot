@@ -5,7 +5,8 @@
  *
  * Host-testable STM32 UART line framing logic implementation.
  *
- * Mirrors the framing logic in components/stm32_uart/stm32_uart_esp.c worker task.
+ * Mirrors the newline-delimited framing planned for the ground-receiver
+ * worker task (receiver firmware not yet implemented).
  */
 
 #include "stm32_uart_protocol.h"

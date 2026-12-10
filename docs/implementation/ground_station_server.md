@@ -10,7 +10,7 @@ recording is implemented in S4.
 stages (contracts, WebSocket delivery, serial ingestion, ground recording +
 export) are implemented and the full automated suite passes (108 Python tests).
 **S5 — physical integration** remains the only outstanding stage and is
-**blocked on real ESP32-S3/STM32 hardware**; no hardware validation is claimed.
+**blocked on real ESP32 hardware**; no hardware validation is claimed.
 See [implementation-plan.md](ground_station_server_implementation_plan.md).
 
 ---
@@ -18,7 +18,7 @@ See [implementation-plan.md](ground_station_server_implementation_plan.md).
 ## 1. Architecture
 
 ```text
-STM32 payload  --915 MHz LoRa-->  ESP32-S3 ground receiver
+ESP32-WROOM-32 payload  --915 MHz LoRa-->  ESP32-S3 ground receiver
                                           |
                                      USB serial (newline-delimited JSON)
                                           |
@@ -29,7 +29,7 @@ STM32 payload  --915 MHz LoRa-->  ESP32-S3 ground receiver
                                         Existing dashboard (src/ground_station/dashboard/)
 ```
 
-The STM32 remains responsible for sensing, onboard processing, event detection,
+The ESP32-WROOM-32 payload remains responsible for sensing, onboard processing, event detection,
 Normal/Event/Low-power modes, and microSD storage. **The server does not decide
 or command flight modes.** In S3 it receives, validates, and forwards.
 
@@ -144,7 +144,7 @@ All timestamps are **ISO 8601 UTC strings**. Missing/unavailable measurements ar
 | Field | Type | Unit | Notes |
 |---|---|---|---|
 | `seq` | integer ≥ 0 | — | packet sequence number; required for `telemetry`/`ack` |
-| `ts` | ISO 8601 UTC | — | **payload measurement time** (STM32 clock); required |
+| `ts` | ISO 8601 UTC | — | **payload measurement time** (payload clock); required |
 | `rx_ts` | ISO 8601 UTC | — | **ground receive time** (ESP32/Python clock); defaults to `ts` |
 | `pkt_type` | string | — | default `"telemetry"` |
 | `valid` | boolean | — | `false` = corrupted frame (e.g. CRC fail); default `true` |
@@ -254,7 +254,7 @@ the radio receive metadata (`rssi`, `snr`). `rx_ts` is the ground receive time
 }
 ```
 
-Events are detected on the STM32 (sensing/onboard processing) and forwarded by the
+Events are detected on the payload ESP32 (sensing/onboard processing) and forwarded by the
 ESP32. `category` ∈ `mode_change|threshold|gnss|battery|link|system`;
 `severity` ∈ `info|warning|critical`.
 
@@ -300,7 +300,7 @@ the payload.
 These are **different facts** and must not be collapsed:
 
 1. **Ground receiver received flight telemetry** — the ESP32 successfully decoded
-   the STM32's sequence-numbered packet over the air (confirmed uplink reception).
+   the payload's sequence-numbered packet over the air (confirmed uplink reception).
 2. **Ground receiver transmitted a radio ACK** — the ESP32 sent an ACK frame back
    toward the payload (confirmed downlink transmission, provided the radio reports
    transmission completion).
@@ -313,7 +313,7 @@ These are **different facts** and must not be collapsed:
 **Definition used by the server:** a `radio_ack` with `ack: "acked"` means
 **fact 1 + fact 2** — the ground receiver confirmed successful over-the-air
 reception of that sequence-numbered packet and transmitted an ACK. It does **not**
-prove fact 3 (that the STM32 received the ACK).
+prove fact 3 (that the payload received the ACK).
 
 **ACK default values — telemetry vs radio_ack.** These two serial message kinds
 have *different* default `ack` values, and they must not be conflated:
@@ -428,7 +428,7 @@ a ``-1.json`` suffix is used (then ``-2.json``, …) to avoid overwriting.
 | S2 — WebSocket + fixtures | **complete** (approved) |
 | S3 — Serial ingest + recovery | **complete** (all automated checks pass) |
 | S4 — Ground recording + export | **complete** (all automated checks pass) |
-| S5 — Physical integration | **blocked on real ESP32-S3/STM32 hardware** (no hardware validation claimed) |
+| S5 — Physical integration | **blocked on real ESP32 hardware** (no hardware validation claimed) |
 
 All non-hardware server work (S1–S4) is complete and the full automated suite
 passes (108 Python tests). S5 is the only remaining stage and requires

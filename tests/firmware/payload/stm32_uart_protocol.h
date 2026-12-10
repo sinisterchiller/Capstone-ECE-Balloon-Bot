@@ -5,8 +5,8 @@
  *
  * Host-testable STM32 UART line framing logic.
  *
- * This is a standalone implementation of the newline-delimited framing used
- * by the ESP-IDF worker task, with no ESP-IDF dependencies. It is used by
+ * Standalone prototype of the ground-receiver UART framing (the receiver
+ * firmware is not yet implemented), with no ESP-IDF dependencies. It is used by
  * tests/stm32_uart_protocol_host_test.c to verify framing edge cases.
  */
 
